@@ -1,16 +1,16 @@
 import db from "#db/client";
 
-export async function createPlaylist(name, description) {
+export async function createPlaylist(user_id, name, description) {
   const sql = `
   INSERT INTO playlists
-    (name, description)
+    (user_id, name, description)
   VALUES
-    ($1, $2)
+    ($1, $2, $3)
   RETURNING *
   `;
   const {
     rows: [playlist],
-  } = await db.query(sql, [name, description]);
+  } = await db.query(sql, [user_id, name, description]);
   return playlist;
 }
 

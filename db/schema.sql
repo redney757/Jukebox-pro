@@ -1,6 +1,13 @@
 DROP TABLE IF EXISTS playlists_tracks;
 DROP TABLE IF EXISTS playlists;
 DROP TABLE IF EXISTS tracks;
+DROP TABLE IF EXISTS users;
+
+CREATE TABLE users (
+  id serial PRIMARY KEY,
+  username text UNIQUE NOT NULL,
+  password text NOT NULL
+);
 
 CREATE TABLE tracks (
   id serial PRIMARY KEY,
@@ -10,6 +17,7 @@ CREATE TABLE tracks (
 
 CREATE TABLE playlists (
   id serial PRIMARY KEY,
+  user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   name text NOT NULL,
   description text NOT NULL
 );
@@ -20,3 +28,4 @@ CREATE TABLE playlists_tracks (
   track_id integer NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
   UNIQUE (playlist_id, track_id)
 );
+

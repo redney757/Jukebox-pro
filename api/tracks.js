@@ -1,9 +1,10 @@
 import express from "express";
 const router = express.Router();
 export default router;
-
+import db from "#db/client"
 import { getTracks, getTrackById } from "#db/queries/tracks";
-
+import requireUser from "#middleware/requireUser";
+router.use(requireUser)
 router.route("/").get(async (req, res) => {
   const tracks = await getTracks();
   res.send(tracks);
@@ -14,3 +15,24 @@ router.route("/:id").get(async (req, res) => {
   if (!track) return res.status(404).send("Track not found.");
   res.send(track);
 });
+
+
+router.get("/:id/playlists", requireUser, async(req,res,next)=> {
+ 
+    const trackId = Number(req.params.id);
+    const track = await getTrackById(trackId);
+    if (!track) return res.status(404).send("Track not found.");
+
+    const { rows: playlists } = await db.query(
+      `
+      SELECT p.*
+      FROM playlists p
+      JOIN playlists_tracks pt ON pt.playlist_id = p.id
+      WHERE pt.track_id = $1 AND p.user_id = $2
+      `,
+      [trackId, req.user.id]
+    );
+
+    res.send(playlists);
+  
+})
